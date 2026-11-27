@@ -1,14 +1,37 @@
 const SUPABASE_URL = "https://jewpuzvgyxjxfhewtytg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_T5MAZoiObEUt3ZpvLhgmPQ_Foc21tXK";
+const SUPABASE_KEY = "sb_publishable_TSMAZoioBEut3ZpvLhgmPQ_Foc21tXK";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Elemen Auth
+const authSection = document.getElementById("authSection");
+const appSection = document.getElementById("appSection");
+const userBar = document.getElementById("userBar");
+const userEmailEl = document.getElementById("userEmail");
+const authForm = document.getElementById("authForm");
+const emailInput = document.getElementById("emailInput");
+const passwordInput = document.getElementById("passwordInput");
+const btnLogin = document.getElementById("btnLogin");
+const btnSignup = document.getElementById("btnSignup");
+const btnLogout = document.getElementById("btnLogout");
+const authMessage = document.getElementById("authMessage");
+
+// Elemen Aplikasi Kas
 const form = document.getElementById("formTransaksi");
 const btnSimpan = document.getElementById("btnSimpan");
 const daftarEl = document.getElementById("daftarTransaksi");
 const tanggalInput = document.getElementById("tanggal");
+const jenisInput = document.getElementById("jenis");
+const kategoriInput = document.getElementById("kategori");
+const nominalInput = document.getElementById("nominal");
+const keteranganInput = document.getElementById("keterangan");
+const totalPemasukanEl = document.getElementById("totalPemasukan");
+const totalPengeluaranEl = document.getElementById("totalPengeluaran");
+const sisaSaldoEl = document.getElementById("sisaSaldo");
 
-// Default tanggal hari ini
+let currentUser = null;
+
+// Set default tanggal hari ini
 tanggalInput.valueAsDate = new Date();
 
 function formatRupiah(angka) {
@@ -19,74 +42,160 @@ function formatRupiah(angka) {
   }).format(Number(angka) || 0);
 }
 
+function setAuthMessage(teks, isError = false) {
+  authMessage.textContent = teks;
+  authMessage.style.color = isError ? "#dc2626" : "#16a34a";
+}
+
+function tampilkanMode(user) {
+  currentUser = user;
+
+  if (user) {
+    authSection.classList.add("hidden");
+    appSection.classList.remove("hidden");
+    userBar.classList.remove("hidden");
+    userEmailEl.textContent = user.email;
+    muatTransaksi();
+  } else {
+    authSection.classList.remove("hidden");
+    appSection.classList.add("hidden");
+    userBar.classList.add("hidden");
+    userEmailEl.textContent = "-";
+    daftarEl.innerHTML = '<tr><td colspan="6" class="kosong">Silakan login terlebih dahulu.</td></tr>';
+    totalPemasukanEl.textContent = formatRupiah(0);
+    totalPengeluaranEl.textContent = formatRupiah(0);
+    sisaSaldoEl.textContent = formatRupiah(0);
+  }
+}
+
+// Login dengan Email & Password
+authForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setAuthMessage("Sedang masuk...");
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+    setAuthMessage("Gagal masuk: " + error.message, true);
+    return;
+  }
+
+  setAuthMessage("");
+  authForm.reset();
+  tampilkanMode(data.user);
+});
+
+// Daftar Akun Baru
+btnSignup.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || password.length < 6) {
+    setAuthMessage("Isi email valid dan kata sandi minimal 6 karakter.", true);
+    return;
+  }
+
+  setAuthMessage("Mendaftarkan akun...");
+
+  const { data, error } = await db.auth.signUp({ email, password });
+  if (error) {
+    setAuthMessage("Gagal daftar: " + error.message, true);
+    return;
+  }
+
+  if (data.session) {
+    setAuthMessage("Akun berhasil dibuat dan langsung masuk.");
+    authForm.reset();
+    tampilkanMode(data.user);
+  } else {
+    setAuthMessage("Pendaftaran berhasil! Cek email untuk konfirmasi lalu klik Masuk.");
+  }
+});
+
+// Logout
+btnLogout.addEventListener("click", async () => {
+  await db.auth.signOut();
+  tampilkanMode(null);
+});
+
+function hitungRingkasan(items) {
+  let pemasukan = 0;
+  let pengeluaran = 0;
+
+  for (const item of items) {
+    const nilai = Number(item.nominal) || 0;
+    if (item.jenis === "Pemasukan") {
+      pemasukan += nilai;
+    } else if (item.jenis === "Pengeluaran") {
+      pengeluaran += nilai;
+    }
+  }
+
+  totalPemasukanEl.textContent = formatRupiah(pemasukan);
+  totalPengeluaranEl.textContent = formatRupiah(pengeluaran);
+  sisaSaldoEl.textContent = formatRupiah(pemasukan - pengeluaran);
+}
+
 async function muatTransaksi() {
-  daftarEl.innerHTML = `<tr><td colspan="6" class="kosong">Memuat data...</td></tr>`;
+  if (!currentUser) return;
+
+  daftarEl.innerHTML = '<tr><td colspan="6" class="kosong">Memuat data...</td></tr>';
 
   const { data, error } = await db
     .from("transaksi")
     .select("*")
+    .eq("user_id", currentUser.id)
     .order("tanggal", { ascending: false })
     .order("id", { ascending: false });
 
   if (error) {
     console.error(error);
-    daftarEl.innerHTML = `<tr><td colspan="6" class="kosong">Gagal memuat data. Cek URL/Key/Policy Supabase.</td></tr>`;
+    daftarEl.innerHTML = '<tr><td colspan="6" class="kosong">Gagal memuat data transaksi.</td></tr>';
     return;
   }
 
-  renderData(data || []);
-}
+  hitungRingkasan(data || []);
 
-function renderData(items) {
-  let masuk = 0;
-  let keluar = 0;
+  if (!data || data.length === 0) {
+    daftarEl.innerHTML = '<tr><td colspan="6" class="kosong">Belum ada transaksi.</td></tr>';
+    return;
+  }
 
-  if (items.length === 0) {
-    daftarEl.innerHTML = `<tr><td colspan="6" class="kosong">Belum ada transaksi</td></tr>`;
-  } else {
-    daftarEl.innerHTML = "";
-    items.forEach((item) => {
-      const nominal = Number(item.nominal) || 0;
-      if (item.tipe === "masuk") masuk += nominal;
-      else keluar += nominal;
-
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
+  daftarEl.innerHTML = data
+    .map(
+      (item) => `
+      <tr>
         <td>${item.tanggal || "-"}</td>
         <td>${item.kategori || "-"}</td>
         <td>${item.keterangan || "-"}</td>
-        <td class="${item.tipe === "masuk" ? "teks-masuk" : "teks-keluar"}">
-          ${item.tipe === "masuk" ? "Pemasukan" : "Pengeluaran"}
-        </td>
-        <td>${formatRupiah(nominal)}</td>
+        <td>${item.jenis || "-"}</td>
+        <td>${formatRupiah(item.nominal)}</td>
         <td>
-          <button class="btn-hapus" onclick="hapusTransaksi(${item.id})">Hapus</button>
+          <button type="button" class="btn-hapus" onclick="hapusTransaksi(${item.id})">Hapus</button>
         </td>
-      `;
-      daftarEl.appendChild(tr);
-    });
-  }
-
-  document.getElementById("totalMasuk").textContent = formatRupiah(masuk);
-  document.getElementById("totalKeluar").textContent = formatRupiah(keluar);
-  document.getElementById("totalSaldo").textContent = formatRupiah(masuk - keluar);
+      </tr>
+    `
+    )
+    .join("");
 }
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-
-  const payload = {
-    tanggal: tanggalInput.value,
-    tipe: document.getElementById("tipe").value,
-    kategori: document.getElementById("kategori").value.trim(),
-    nominal: Number(document.getElementById("nominal").value),
-    keterangan: document.getElementById("keterangan").value.trim()
-  };
-
-  if (!payload.tanggal || !payload.kategori || payload.nominal <= 0) return;
+  if (!currentUser) return;
 
   btnSimpan.disabled = true;
   btnSimpan.textContent = "Menyimpan...";
+
+  const payload = {
+    user_id: currentUser.id,
+    tanggal: tanggalInput.value,
+    jenis: jenisInput.value,
+    kategori: kategoriInput.value.trim() || "-",
+    nominal: Number(nominalInput.value),
+    keterangan: keteranganInput.value.trim() || "-"
+  };
 
   const { error } = await db.from("transaksi").insert([payload]);
 
@@ -95,23 +204,40 @@ form.addEventListener("submit", async (e) => {
 
   if (error) {
     console.error(error);
-    alert("Gagal menyimpan transaksi. Cek console/policy database.");
+    alert("Gagal menyimpan transaksi.");
     return;
   }
 
-  document.getElementById("nominal").value = "";
-  document.getElementById("keterangan").value = "";
-  await muatTransaksi();
+  kategoriInput.value = "";
+  nominalInput.value = "";
+  keteranganInput.value = "";
+  tanggalInput.valueAsDate = new Date();
+  muatTransaksi();
 });
 
-window.hapusTransaksi = async (id) => {
-  const { error } = await db.from("transaksi").delete().eq("id", id);
+window.hapusTransaksi = async function (id) {
+  if (!currentUser) return;
+
+  const { error } = await db
+    .from("transaksi")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
   if (error) {
     console.error(error);
-    alert("Gagal menghapus data.");
+    alert("Gagal menghapus transaksi.");
     return;
   }
-  await muatTransaksi();
+
+  muatTransaksi();
 };
 
-muatTransaksi();
+// Cek sesi login awal & dengarkan perubahan auth
+db.auth.getSession().then(({ data }) => {
+  tampilkanMode(data.session ? data.session.user : null);
+});
+
+db.auth.onAuthStateChange((_event, session) => {
+  tampilkanMode(session ? session.user : null);
+});
