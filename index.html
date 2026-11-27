@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:," />
+  <title>Catatan Uang Pribadi — Kelola Kas Elegan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">Rp</div>
+        <div>
+          <h1>Catatan Uang Pribadi</h1>
+          <p>Pantau pemasukan, pengeluaran, dan sisa saldo dengan rapi</p>
+        </div>
+      </div>
+
+      <div id="userBar" class="user-bar hidden">
+        <div class="user-chip">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="userEmail">-</span>
+        </div>
+        <button id="btnLogout" type="button" class="btn-secondary btn-sm">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Panel Login / Daftar -->
+    <section id="authSection" class="card auth-card">
+      <div class="auth-header">
+        <span class="eyebrow">Ruang Kas Multi-User</span>
+        <h2>Masuk atau Daftar Akun</h2>
+        <p class="auth-desc">Setiap akun memiliki catatan pemasukan, pengeluaran, dan saldo yang terpisah serta aman.</p>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div class="form-group">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" placeholder="nama@email.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Kata Sandi</label>
+          <input id="passwordInput" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password" minlength="6" required />
+        </div>
+        <div class="auth-actions">
+          <button id="btnLogin" type="submit" class="btn-primary">Masuk</button>
+          <button id="btnSignup" type="button" class="btn-secondary">Daftar Akun</button>
+        </div>
+      </form>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Halaman Utama Kas -->
+    <main id="appSection" class="hidden">
+      <section class="summary-grid">
+        <div class="card summary-card pemasukan">
+          <div class="summary-top">
+            <span>Total Pemasukan</span>
+            <span class="summary-tag tag-in">Masuk</span>
+          </div>
+          <strong id="totalPemasukan">Rp 0</strong>
+        </div>
+
+        <div class="card summary-card pengeluaran">
+          <div
