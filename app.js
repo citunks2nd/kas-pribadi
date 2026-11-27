@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://jewpuzvgyxjxfhewtytg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_TSMAZoioBEut3ZpvLhgmPQ_Foc21tXK";
+const SUPABASE_KEY = "sb_publishable_T5MAZoiObEUt3ZpvLhgmPQ_Foc21tXK";
 
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
   console.error("Supabase SDK gagal dimuat. Periksa koneksi internet atau blokir script.");
