@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Uang Pribadi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Catatan Uang Pribadi</h1>
+      <p>Pantau pemasukan, pengeluaran, dan sisa saldo</p>
+    </header>
+
+    <section class="ringkasan">
+      <div class="kartu masuk">
+        <span>Total Pemasukan</span>
+        <strong id="totalMasuk">Rp 0</strong>
+      </div>
+      <div class="kartu keluar">
+        <span>Total Pengeluaran</span>
+        <strong id="totalKeluar">Rp 0</strong>
+      </div>
+      <div class="kartu saldo">
+        <span>Sisa Saldo</span>
+        <strong id="totalSaldo">Rp 0</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Tambah Transaksi</h2>
+      <form id="formTransaksi">
+        <div class="baris">
+          <div>
+            <label for="tanggal">Tanggal</label>
+            <input type="date" id="tanggal" required />
+          </div>
+          <div>
+            <label for="tipe">Jenis</label>
+            <select id="tipe">
+              <option value="masuk">Pemasukan</option>
+              <option value="keluar">Pengeluaran</option>
+            </select>
+          </div>
+          <div>
+            <label for="kategori">Kategori</label>
+            <input type="text" id="kategori" placeholder="Makan, Gaji, Transport..." required />
+          </div>
+        </div>
+
+        <div class="baris">
+          <div>
+            <label for="nominal">Nominal (Rp)</label>
+            <input type="number" id="nominal" placeholder="Contoh: 25000" min="1" required />
+          </div>
+          <div class="flex-grow">
+            <label for="keterangan">Keterangan</label>
+            <input type="text" id="keterangan" placeholder="Catatan singkat" />
+          </div>
+        </div>
+
+        <button type="submit" id="btnSimpan">Simpan Transaksi</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Riwayat Transaksi</h2>
+      <div class="tabel-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kategori</th>
+              <th>Keterangan</th>
+              <th>Jenis</th>
+              <th>Nominal</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="daftarTransaksi">
+            <tr><td colspan="6" class="kosong">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
