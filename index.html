@@ -40,7 +40,62 @@
             <label for="tipe">Jenis</label>
             <select id="tipe">
               <option value="masuk">Pemasukan</option>
-              <option value="keluar">Pengeluaran</option>
+              <option val<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Uang Pribadi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Catatan Uang Pribadi</h1>
+        <p>Pantau pemasukan, pengeluaran, dan sisa saldo</p>
+      </div>
+      <div id="userBar" class="user-bar hidden">
+        <span id="userEmail">-</span>
+        <button id="btnLogout" type="button" class="btn-secondary">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Panel Login / Daftar -->
+    <section id="authSection" class="card auth-card">
+      <h2>Masuk atau Daftar Akun</h2>
+      <p class="auth-desc">Setiap akun memiliki catatan pemasukan, pengeluaran, dan saldo sendiri.</p>
+      <form id="authForm" class="auth-form">
+        <div class="form-group">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" placeholder="nama@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Kata Sandi</label>
+          <input id="passwordInput" type="password" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+        <div class="auth-actions">
+          <button id="btnLogin" type="submit" class="btn-primary">Masuk</button>
+          <button id="btnSignup" type="button" class="btn-secondary">Daftar Akun</button>
+        </div>
+      </form>
+      <p id="authMessage" class="auth-message"></p>
+    </section>
+
+    <!-- Halaman Utama Kas -->
+    <main id="appSection" class="hidden">
+      <section class="summary-grid">
+        <div class="card summary-card pemasukan">
+          <span>Total Pemasukan</span>
+          <strong id="totalPemasukan">Rp 0</strong>
+        </div>
+        <div class="card summary-card pengeluaran">
+          <span>Total Pengeluaran</span>
+          <strong id="totalPengeluaran">Rp 0</strong>
+        </div>
+        <div class="card summary-card saldo">
+          <span>Sisa Saldo</span>
+          <strong idue="keluar">Pengeluaran</option>
             </select>
           </div>
           <div>
